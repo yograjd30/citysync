@@ -37,7 +37,7 @@ export function ModelInfo() {
             <Badge type="Trained ML" />
           </div>
           <p className="text-xs text-[var(--text-secondary)] mt-0.5">
-            Classical scikit-learn models. Chronological splits, trailing-only features, and verified dataset citations.
+            Classical scikit-learn models. Chronological splits, trailing-only features, and generated data provenance.
           </p>
         </div>
 
@@ -46,7 +46,7 @@ export function ModelInfo() {
           {[
             { id: 'traffic', label: 'Road Congestion (BTP)' },
             { id: 'electricity', label: 'Substation Load (SLDC)' },
-            { id: 'water', label: 'Utility Pressure (Calibrated)' },
+            { id: 'water', label: 'Utility Pressure (Synthetic)' },
           ].map((st) => (
             <button
               key={st.id}
@@ -93,7 +93,7 @@ export function ModelInfo() {
             </div>
 
             <div className="mt-3 pt-2 border-t border-[var(--hairline)] text-[11px] text-emerald-400 font-mono">
-              ✓ Provenance Verified
+              Synthetic data · not field validated
             </div>
           </GlassCard>
 
@@ -109,15 +109,15 @@ export function ModelInfo() {
                 <div className="grid grid-cols-3 gap-2 text-center font-tabular">
                   <div className="p-2 rounded bg-[var(--surface-raised)] border border-[var(--hairline)]">
                     <div className="text-[10px] text-[var(--text-muted)] font-mono">Train</div>
-                    <div className="font-semibold text-[var(--text-primary)] mt-0.5">{streamInfo.row_counts?.train || 638}</div>
+                    <div className="font-semibold text-[var(--text-primary)] mt-0.5">{streamInfo.row_counts?.train ?? "—"}</div>
                   </div>
                   <div className="p-2 rounded bg-[var(--surface-raised)] border border-[var(--hairline)]">
                     <div className="text-[10px] text-[var(--text-muted)] font-mono">Val</div>
-                    <div className="font-semibold text-[var(--text-primary)] mt-0.5">{streamInfo.row_counts?.validation || 137}</div>
+                    <div className="font-semibold text-[var(--text-primary)] mt-0.5">{streamInfo.row_counts?.validation ?? "—"}</div>
                   </div>
                   <div className="p-2 rounded bg-[var(--surface-raised)] border border-[var(--hairline)]">
                     <div className="text-[10px] text-[var(--text-muted)] font-mono">Test</div>
-                    <div className="font-semibold text-[var(--text-primary)] mt-0.5">{streamInfo.row_counts?.test || 137}</div>
+                    <div className="font-semibold text-[var(--text-primary)] mt-0.5">{streamInfo.row_counts?.test ?? "—"}</div>
                   </div>
                 </div>
 

@@ -28,7 +28,8 @@ test('POST /api/auth/demo-login returns valid JWT and user payload', async (t) =
   const data = await res.json();
   assert.ok(data.token, 'Token should be present');
   assert.strictEqual(data.user.email, 'operator@citysync.gov');
-  assert.strictEqual(data.user.role, 'admin');
+  assert.strictEqual(data.user.role, 'user');
+  assert.strictEqual(data.user.isGuestDemo, true);
 
   // Verify /api/auth/me with Bearer token
   const meRes = await fetch(`http://localhost:${port}/api/auth/me`, {
@@ -37,6 +38,7 @@ test('POST /api/auth/demo-login returns valid JWT and user payload', async (t) =
   assert.strictEqual(meRes.status, 200);
   const meData = await meRes.json();
   assert.strictEqual(meData.user.email, 'operator@citysync.gov');
+  assert.strictEqual(meData.user.isGuestDemo, true);
 });
 
 test('POST /api/auth/exchange fails with invalid code', async (t) => {

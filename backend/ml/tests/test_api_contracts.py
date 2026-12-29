@@ -29,7 +29,7 @@ def test_models_metadata_endpoint():
     assert "electricity" in data
     assert "water" in data
     assert data["traffic"]["badge"] == "Trained ML"
-    assert data["traffic"]["chip"] == "Real Data"
+    assert data["traffic"]["chip"] == "Synthetic"
     assert data["water"]["chip"] == "Synthetic"
 
 def test_evaluation_endpoint():

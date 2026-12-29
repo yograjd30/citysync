@@ -3,6 +3,14 @@ const router = express.Router();
 const mongoose = require('mongoose');
 const Scenario = require('../models/Scenario');
 const Playbook = require('../models/Playbook');
+const { authenticateJWT } = require('../middleware/auth');
+
+function noGuestWrite(req, res, next) {
+  if (req.user?.isGuestDemo && mongoose.connection.readyState === 1) {
+    return res.status(403).json({error:'Guest demo cannot write to persistent data'});
+  }
+  next();
+}
 
 // Preset built-in scenarios
 const PRESET_SCENARIOS = [
@@ -81,9 +89,9 @@ function isDbConnected() {
 /**
  * GET /api/scenarios
  */
-router.get('/', async (req, res) => {
+router.get('/', authenticateJWT, async (req, res) => {
   try {
-    if (isDbConnected()) {
+    if (isDbConnected() && !req.user.isGuestDemo) {
       const dbScenarios = await Scenario.find().sort({ createdAt: -1 });
       return res.json([...PRESET_SCENARIOS, ...dbScenarios]);
     }
@@ -96,7 +104,7 @@ router.get('/', async (req, res) => {
 /**
  * POST /api/scenarios
  */
-router.post('/', async (req, res) => {
+router.post('/', authenticateJWT, noGuestWrite, async (req, res) => {
   const { title, description, seed, events, interventions } = req.body;
   if (!title) {
     return res.status(400).json({ error: 'Title is required' });
@@ -131,9 +139,9 @@ router.post('/', async (req, res) => {
 /**
  * GET /api/scenarios/playbooks
  */
-router.get('/playbooks/list', async (req, res) => {
+router.get('/playbooks/list', authenticateJWT, async (req, res) => {
   try {
-    if (isDbConnected()) {
+    if (isDbConnected() && !req.user.isGuestDemo) {
       const dbPbs = await Playbook.find().sort({ timesUsed: -1 });
       return res.json([...PRESET_PLAYBOOKS, ...dbPbs]);
     }
@@ -146,7 +154,7 @@ router.get('/playbooks/list', async (req, res) => {
 /**
  * POST /api/scenarios/playbooks
  */
-router.post('/playbooks/create', async (req, res) => {
+router.post('/playbooks/create', authenticateJWT, noGuestWrite, async (req, res) => {
   const { name, description, category, interventions } = req.body;
   if (!name) return res.status(400).json({ error: 'Name is required' });
 

@@ -72,7 +72,13 @@ test('[API Integration] GET /api/scenarios returns built-in preset scenarios', a
   const port = server.address().port;
   t.after(() => server.close());
 
-  const res = await fetch(`http://localhost:${port}/api/scenarios`);
+  const denied = await fetch(`http://localhost:${port}/api/scenarios`);
+  assert.strictEqual(denied.status, 401);
+  const deniedWrite = await fetch(`http://localhost:${port}/api/scenarios`, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({title:'unauthenticated'})});
+  assert.strictEqual(deniedWrite.status, 401);
+  const auth = await fetch(`http://localhost:${port}/api/auth/demo-login`, {method:'POST'});
+  const {token} = await auth.json();
+  const res = await fetch(`http://localhost:${port}/api/scenarios`, {headers:{Authorization:`Bearer ${token}`}});
   assert.strictEqual(res.status, 200);
   const data = await res.json();
   assert.ok(data.length >= 3);
@@ -89,7 +95,7 @@ test('[API Integration] GET /api/ml/models falls back gracefully to evaluation s
   const data = await res.json();
   assert.ok(data.traffic);
   assert.strictEqual(data.traffic.badge, 'Trained ML');
-  assert.strictEqual(data.traffic.chip, 'Real Data');
+  assert.strictEqual(data.traffic.chip, 'Synthetic');
 });
 
 test('[API Integration] GET /api/ml/evaluation/traffic returns actual vs predicted series', async (t) => {
@@ -103,4 +109,28 @@ test('[API Integration] GET /api/ml/evaluation/traffic returns actual vs predict
   assert.strictEqual(data.stream, 'traffic');
   assert.ok(data.evaluation.actuals.length > 0);
   assert.ok(data.evaluation.predictions.length > 0);
+});
+
+test('[API Integration] Same-seed intervention matches ranked projection', async (t) => {
+  const server = app.listen(0);
+  const port = server.address().port;
+  t.after(() => server.close());
+  const activeEvents = [{ type: 'heatwave', zoneId: 'res_north', severity: 0.85, startStep: 100, durationSteps: 40 }];
+  const params = new URLSearchParams({seed: 42, step: 110, events: JSON.stringify(activeEvents)});
+  const rankRes = await fetch(`http://localhost:${port}/api/recommendations/evaluate?${params}`);
+  assert.strictEqual(rankRes.status, 200);
+  const ranked = await rankRes.json();
+  const top = ranked.recommendations[0];
+  assert.ok(top.deltaStability > 0);
+  const res = await fetch(`http://localhost:${port}/api/recommendations/simulate-choice`, {
+    method: 'POST',
+    headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({seed: 42, step: 110, activeEvents, interventions:[{actionId:top.actionId,targetZone:top.targetZone}]}),
+  });
+  assert.strictEqual(res.status, 200);
+  const result = await res.json();
+  assert.strictEqual(result.before.stabilityIndex, ranked.baselineStability);
+  assert.strictEqual(result.after.stabilityIndex, top.projectedStability);
+  assert.strictEqual(result.deltaStability, top.deltaStability);
+  assert.ok(result.after.stabilityIndex > result.before.stabilityIndex);
 });

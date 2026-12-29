@@ -29,7 +29,7 @@ SEED = 42
 np.random.seed(SEED)
 
 def generate_calibrated_traffic_series(days: int = 45) -> pd.DataFrame:
-    """Generates calibrated hourly traffic congestion index based on BTP data patterns."""
+    """Generates synthetic hourly traffic congestion patterns."""
     start_time = datetime(2026, 4, 1, 0, 0)
     timestamps = [start_time + timedelta(hours=i) for i in range(days * 24)]
     
@@ -60,7 +60,7 @@ def generate_calibrated_traffic_series(days: int = 45) -> pd.DataFrame:
     return pd.DataFrame(records)
 
 def generate_calibrated_electricity_series(days: int = 45) -> pd.DataFrame:
-    """Generates calibrated 15-minute electricity load based on Karnataka SLDC/BESCOM curves."""
+    """Generates synthetic 15-minute electricity load patterns."""
     start_time = datetime(2026, 4, 1, 0, 0)
     timestamps = [start_time + timedelta(minutes=15 * i) for i in range(days * 24 * 4)]
 
@@ -214,7 +214,7 @@ def train_and_evaluate():
         "model_type": "IsolationForest",
         "hyperparameters": {"n_estimators": 50, "contamination": 0.03, "random_state": SEED},
         "badge": "Trained ML",
-        "chip": "Real Data",
+        "chip": "Synthetic",
         "anomaly_rate_test_pct": round(anomaly_rate, 2),
         "trained_at": datetime.utcnow().isoformat() + "Z",
     }

@@ -19,6 +19,7 @@ function generateJWT(userPayload) {
       name: userPayload.name,
       avatar: userPayload.avatar,
       role: userPayload.role,
+      isGuestDemo: userPayload.isGuestDemo === true,
     },
     env.jwtSecret,
     { expiresIn: '7d' }
@@ -51,28 +52,18 @@ router.post('/exchange', async (req, res) => {
 
 // 2. Evaluator / Demo Login bypass (Guarantees judges can test without Google account setup)
 router.post('/demo-login', async (req, res) => {
+  if (!env.enableDemoLogin) return res.status(403).json({error:'Demo login disabled'});
   const demoUser = {
     id: 'demo-evaluator-id',
     name: 'City Operations Chief',
     email: 'operator@citysync.gov',
-    avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=128&h=128&fit=crop&crop=faces',
-    role: 'admin',
+    avatar: '',
+    role: 'user',
     themePreference: 'dark',
     isGuestDemo: true,
   };
 
-  if (getIsConnected()) {
-    try {
-      let dbUser = await User.findOne({ email: demoUser.email });
-      if (!dbUser) {
-        dbUser = await User.create(demoUser);
-      }
-      demoUser.id = dbUser._id.toString();
-    } catch (e) {
-      console.warn('[Auth] MongoDB not available for demo user, using ephemeral payload');
-    }
-  }
-
+  // Demo sessions are intentionally ephemeral; do not create an account in a live database.
   const token = generateJWT(demoUser);
   return res.json({ token, user: demoUser });
 });

@@ -119,7 +119,7 @@ router.get('/evaluation/:stream', async (req, res) => {
       metadata: meta,
       evaluation: cachedSnapshot.evaluations[stream],
       badge: meta.badge || 'Trained ML',
-      chip: meta.chip || 'Real Data',
+      chip: meta.chip || 'Synthetic',
       _fallbackNotice: 'Serving pre-computed evaluation snapshot (FastAPI cold start mitigation)',
     });
   }

@@ -45,10 +45,10 @@
 - **Headline**: Classical ML with Zero External AI APIs
 - **Points**:
   - **Three-Tier Honesty Badges**: Every metric is transparently tagged as `Simulated` (physics simulator), `Rule-based` (graph coupling), or `Trained ML` (predictive models).
-  - **Calibrated Training Provenance**:
-    - Road Congestion: Bengaluru Traffic Police (BTP) hourly congestion datasets (`Real Data`).
-    - Substation Load: Karnataka SLDC & BESCOM feeder profiles (`Real Data`).
-    - Water Line Pressure: CitySync calibrated simulator (`Synthetic`).
+  - **Synthetic Training Provenance**:
+    - Road Congestion: generated hourly congestion patterns (`Synthetic`).
+    - Substation Load: generated electricity demand patterns (`Synthetic`).
+    - Water Line Pressure: CitySync generated pressure patterns (`Synthetic`).
   - **Zero Temporal Leakage**: Enforces strict chronological train/val/test splits (70/15/15) and trailing-only rolling windows. Unit tested and mathematically verified.
 
 ---

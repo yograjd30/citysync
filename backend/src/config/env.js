@@ -1,9 +1,16 @@
 const dotenv = require('dotenv');
 dotenv.config();
 
+const production = process.env.NODE_ENV === 'production';
+if (production && (!process.env.JWT_SECRET || process.env.JWT_SECRET.length < 32)) {
+  throw new Error('Set a high-entropy JWT_SECRET of at least 32 characters before starting in production.');
+}
+
+
 module.exports = {
   port: parseInt(process.env.PORT || '5000', 10),
   nodeEnv: process.env.NODE_ENV || 'development',
+  enableDemoLogin: !production || process.env.CITYSYNC_ENABLE_DEMO_LOGIN === 'true',
   frontendUrl: process.env.FRONTEND_URL || 'http://localhost:5173',
   mongoUri: process.env.MONGO_URI || 'mongodb://localhost:27017/citysync',
   jwtSecret: process.env.JWT_SECRET || 'citysync_dev_jwt_secret_key_change_in_production_2026',

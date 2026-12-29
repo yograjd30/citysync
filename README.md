@@ -1,178 +1,119 @@
-# CitySync: A City Out of Sync
+# CitySync · Explore urban infrastructure cascades
 
-> **"See the chain reaction before it happens."**  
-> An interconnected urban infrastructure intelligence platform modeling traffic, electricity, and water as a synchronized system to preempt cascading failures.
+**What happens when a heatwave stresses the power grid, water network and traffic signals together?** CitySync is a Bengaluru-inspired decision-support prototype that simulates those dependencies and lets a human compare interventions before choosing a response.
 
----
+[Run locally](#run-locally) · [Reproduce the benchmark](#reproducible-simulation) · [Demo walkthrough](DEMO_SCRIPT.md) · [Security and limitations](#limitations-and-security)
 
-## 1. Problem Statement
+**Scope:** 8 modeled zones, 24 infrastructure nodes, 5-minute simulation steps, and a 2-hour forecast horizon. All inputs and outcomes are simulated; no live municipal connection or production control exists.
 
-Modern cities operate interdependent infrastructure: traffic flow relies on electricity for signals and transit; electricity substations rely on municipal water for cooling systems and pumping; water distribution requires high-voltage electricity for booster stations. 
+![CitySync demo dashboard: simulated infrastructure state captured locally](docs/dashboard-demo.jpg)
 
-When one system experiences sudden stress—such as a 38°C heatwave or a stadium egress surge—the failure propagates rapidly across boundaries. Conventional municipal management monitors these networks in isolation, discovering the cascade only after blackouts, gridlock, and line pressure collapse have already occurred.
+## Try it in under five minutes
 
-**CitySync** breaks these silos by modeling the city as a single, connected dependency graph with quantized time lags, projecting stress 2 hours into the future, and recommending the most effective counter-measure before problems escalate.
+1. Run the two Node services below, then open http://localhost:5173/login.
+2. Select **Evaluator Demo Mode (Instant Access)**. No account or keys needed in development.
+3. Explore the dashboard, select a zone and inspect its dependent systems.
+4. In Scenario Lab, compare a stressed baseline with an intervention using Future Fork.
+5. Open Recommendations and inspect predicted stability gain; visit Model Info for model metrics. The cached evaluation works without Python.
 
----
+## Reproducible simulation
 
-## 2. System Architecture
+A fixed synthetic heatwave (seed 42; step 110; severity 0.85; residential north; starts at step 100 for 40 steps) yields the following comparison using the same events, seed and step:
 
-```
-                    ┌────────────────────────────────────────┐
-                    │      React (Vite) + Tailwind CSS       │
-                    │         "Living Glass" UI              │
-                    │   (Vercel / Safari iOS Compatible)     │
-                    └───────────────────▲────────────────────┘
-                                        │ JSON API
-                    ┌───────────────────┴────────────────────┐
-                    │      Node.js + Express API Gateway     │
-                    │       (Render Web Service 1)           │
-                    │  • Deterministic Simulation Engine     │
-                    │  • Mulberry32 PRNG (24 Nodes / 8 Zones)│
-                    │  • Quantized Coupling Cascades         │
-                    │  • In-Memory Dev / MongoDB Atlas       │
-                    └───────────────────▲────────────────────┘
-                                        │ Internal API Proxy
-                    ┌───────────────────┴────────────────────┐
-                    │       Python 3.11 FastAPI Service      │
-                    │       (Render Web Service 2)           │
-                    │  • scikit-learn RandomForestRegressor  │
-                    │  • IsolationForest Anomaly Detector    │
-                    │  • Zero-Future-Leakage Feature Engine  │
-                    │  • Calibrated BTP & SLDC Provenance    │
-                    └────────────────────────────────────────┘
-```
+| Measurement | No intervention | Activate modeled backup pump, Downtown |
+|---|---:|---:|
+| Simulated stability index (0–100) | 48.8 | 50.1 |
+| Stability gain | — | +1.3 points |
+| Critical nodes eliminated | — | 0 |
 
-### Top-Level Repository Layout
-```
-├── backend/
-│   ├── ml/                       # Python 3.11 ML Inference Service
-│   │   ├── artifacts/            # Model binaries & evaluation snapshots
-│   │   ├── pipeline/             # Chronological split, preprocessing, models
-│   │   ├── tests/                # Leakage & API contract tests
-│   │   ├── serve.py              # FastAPI inference endpoints
-│   │   └── train.py              # Reproducible training pipeline (seed 42)
-│   ├── src/
-│   │   ├── config/               # Environment & database connectors
-│   │   ├── engine/               # Deterministic 24-node simulation engine
-│   │   ├── middleware/           # JWT, error handling, rate limiting
-│   │   ├── models/               # Mongoose & in-memory models
-│   │   └── routes/               # Simulation, ML, scenarios, auth endpoints
-│   └── tests/                    # Unit, simulation, and integration tests
-├── frontend/
-│   ├── src/
-│   │   ├── components/           # Living Glass cards, buttons, badges
-│   │   ├── context/              # Auth, Theme, and Simulation Context
-│   │   ├── pages/                # Operations, Scenarios, Ripple, Warnings, Models
-│   │   └── index.css             # Glass tokens & iOS Safari backdrop prefixes
-│   └── vite.config.js
-└── graphify-out/                 # Graphify knowledge graph (788 nodes, 1218 edges)
-```
+This is a small, measured simulation improvement, not proof of real-world impact. Reproduce via the HTTP integration test in [backend/tests/api.test.js](backend/tests/api.test.js) or:
 
----
-
-## 3. Data Honesty & Provenance
-
-CitySync adheres to a strict three-tier data honesty policy. Every number, chart, and alert in the application carries one of three distinct labels:
-
-1. **`Simulated`** (Gray/Cyan): Sensor-style measurements generated deterministically by the 24-node Mulberry32 simulation engine.
-2. **`Rule-based`** (Amber): Alerts, cascading links, and counter-measure rankings derived from quantized coupling rules and graph topology.
-3. **`Trained ML`** (Teal/Emerald): Forecasts and anomaly scores produced by scikit-learn models trained on historical series.
-   - **Road Congestion**: Calibrated against Bengaluru Traffic Police (BTP) hourly congestion datasets (`Real Data`).
-   - **Substation Load**: Calibrated against Karnataka State Load Despatch Centre (SLDC) & BESCOM feeder curves (`Real Data`).
-   - **Water Pressure**: Calibrated against the synthetic CitySync distribution network (`Synthetic`).
-
-> [!NOTE]
-> All ML models enforce **strictly chronological train/validation/test splits (70/15/15)** and **trailing-only rolling windows** (`closed='left'`). Future data leakage is tested and prevented by unit tests.
-
----
-
-## 4. Key Innovation Features
-
-1. **Ripple Engine**: Visualizes multi-hop failure chains propagating across 24 infrastructure nodes in real time, respecting quantized time lags (5, 10, 15 minutes).
-2. **Future Fork**: A dual-lane timeline scrubber allowing operators to fork the timeline, test an intervention on Lane 2, and compare stability delta against the unmitigated baseline.
-3. **Weak Link Finder**: Automated stress test that degrades all 24 nodes in turn to rank single points of failure by stability drop and betweenness centrality.
-4. **Causal "Why Panels"**: Every alert translates mathematical coupling into plain words: *"Substation at 94% load, so traffic signals degrade (~10 min lag), causing Downtown congestion."*
-5. **Human Impact Metrics**: Every alert and recommendation calculates *"~N residents affected"* or *"~N residents protected"*.
-6. **Mayor Decision Brief**: One-click print-ready briefing summarizing what is happening, what comes next, and the top recommended intervention with zero AI hallucinations.
-
----
-
-## 5. Quickstart Guide (Local Development)
-
-### Prerequisites
-- Node.js v18+ and npm
-- Python 3.11+ (or `uv` package manager)
-
-### 1. Backend Setup (Node.js API)
-```bash
+```sh
 cd backend
-npm install
-npm test            # Runs all 18 unit & API integration tests
-npm run dev         # Starts API on http://localhost:5000
+node -e "const {rankInterventions}=require('./src/engine/interventions'); console.log(rankInterventions({seed:42,step:110,activeEvents:[{type:'heatwave',zoneId:'res_north',severity:0.85,startStep:100,durationSteps:40}]})[0])"
 ```
 
-### 2. Machine Learning Service (FastAPI)
-```bash
-cd backend/ml
-# Using uv (recommended)
-uv run --with-requirements requirements.txt python train.py  # Train models (seed 42)
-uv run --with-requirements requirements.txt,requirements-serve.txt uvicorn serve:app --port 8000
+## How it works
+
+```mermaid
+flowchart LR
+ UI[React / Vite] --> API[Express API]
+ API --> SIM[Seeded simulation engine]
+ SIM --> C[Coupling graph / intervention ranking]
+ API --> ML[Optional FastAPI inference]
+ ML --> RF[Random forest and isolation forest]
+ API --> SNAP[Cached evaluation snapshot]
+ API --> DB[Optional MongoDB or memory]
 ```
 
-### 3. Frontend Setup (React Vite)
-```bash
+- Ripple Engine follows graph dependencies with modeled time lags.
+- Future Fork compares intervention choices against a same-seed baseline.
+- Early Warnings calculates predicted threshold breaches.
+- Recommendations ranks simulated relief options; estimates of residents affected are modeled, not measured.
+- Model Info exposes held-out evaluation and baseline comparisons.
+
+### Data and evaluation
+
+The simulator state is **Simulated**, graph recommendations are **Rule-based**, and scikit-learn predictions are **Trained ML / Synthetic**. The committed training script generates all weather and demand series using fixed-seed formulas. It does not load or independently calibrate against BTP, BESCOM, SLDC or real weather feeds. Traffic is hourly; power and water are 15-minute synthetic series. The chronological 70/15/15 split and trailing lag tests guard against target leakage; historical feature lags are sample counts, not hours. The RF model's tree prediction quantiles are exploratory uncertainty bounds, not calibrated confidence intervals. Test metrics assess recovery of synthetic patterns only.
+
+## Run locally
+
+Use Node.js 22 and npm. Python 3.11 is optional for live inference. No MongoDB server is required for the demo; the backend intentionally falls back to memory.
+
+**Terminal 1** (from the repository root):
+
+```sh
+cd backend
+npm ci
+npm test
+npm run dev
+```
+
+**Terminal 2** (from the repository root):
+
+```sh
 cd frontend
-npm install
-npm run build       # Verify clean production build
-npm run dev         # Launches dashboard on http://localhost:5173
+npm ci
+npm run dev
 ```
 
-### 4. Evaluator Login Bypass
-To test without configuring Google OAuth keys:
-- Navigate to `http://localhost:5173/login`
-- Click **"Evaluator Demo Mode (Instant Access)"** for a pre-authenticated municipal operator session.
+**Optional Terminal 3**, for live ML training and inference:
 
----
+```sh
+cd backend/ml
+python -m venv .venv
+# Linux/macOS:
+source .venv/bin/activate
+# Windows PowerShell: .venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+python train.py
+python -m pytest -q
+python -m uvicorn serve:app --host 127.0.0.1 --port 8000
+```
 
-## 6. Deployment Guide
+The Express API runs at http://localhost:5000, frontend at http://localhost:5173, and optional FastAPI at http://localhost:8000. Training regenerates local model and evaluation artifacts. Avoid committing regenerated files unless you intend to update the published evaluation.
 
-### Frontend on Vercel
-- **Root Directory**: `frontend`
-- **Framework Preset**: Vite
-- **Build Command**: `npm run build`
-- **Output Directory**: `dist`
-- **Environment Variables**:
-  - `VITE_API_URL`: Your Render backend URL (e.g. `https://citysync-api.onrender.com`)
+## Quality checks
 
-### Backend on Render
-- **Type**: Web Service
-- **Root Directory**: `backend`
-- **Build Command**: `npm install`
-- **Start Command**: `node src/index.js`
-- **Environment Variables**:
-  - `PORT`: `5000`
-  - `NODE_ENV`: `production`
-  - `FRONTEND_URL`: Your Vercel frontend URL
-  - `JWT_SECRET`: Random 32-character string
-  - `ML_SERVICE_URL`: Your Render ML service URL
-  - `MONGODB_URI`: (Optional) MongoDB Atlas connection string (falls back to in-memory store if unset)
+- API and simulation: `cd backend && npm ci && npm test`
+- Frontend: `cd frontend && npm ci && npm run build`
+- ML: `cd backend/ml && python -m pip install -r requirements.txt && python train.py && python -m pytest -q`
+- [CI workflow](.github/workflows/ci.yml) runs these checks on branches and pull requests.
 
-### ML Service on Render
-- **Type**: Web Service (Python)
-- **Root Directory**: `backend/ml`
-- **Build Command**: `pip install -r requirements-serve.txt && python train.py`
-- **Start Command**: `uvicorn serve:app --host 0.0.0.0 --port 8000`
+## Project layout and contributions
 
----
+- `backend/src/engine/`: simulation, coupling rules, interventions.
+- `backend/src/routes/`: API contracts, scenarios, recommendation and ML proxy.
+- `backend/ml/`: model training, evaluation and serving.
+- `frontend/src/`: dashboard, graph, scenario lab, warnings and model information.
 
-## 7. Known Limitations
+The repository history records code commits under Yograj D. For accurate individual role attribution, review [commit history](https://github.com/yograjd30/citysync/commits/) and the actual source; the repository does not establish a component-level ownership record. Contributions should be submitted as focused pull requests with tests and clear provenance information.
 
-- **Free-Tier Cold Starts**: Free Render instances spin down after inactivity. The Express Gateway includes pre-computed fallback snapshots (`evaluation_snapshot.json`) to prevent blank screens while the ML container boots.
-- **Water Data Simulation**: Municipal water distribution pressure is modeled from simulator physics rather than public open sensor feeds, as public water SCADA data is restricted. This is explicitly labeled in the UI.
+## Limitations and security
 
----
-
-## 8. License
-
-MIT License. Built for the 2026 Hackathon.
+- Research/demo prototype only; never use simulated forecasts to operate actual critical infrastructure.
+- Demo authentication is local by default; production requires an explicit CITYSYNC_ENABLE_DEMO_LOGIN=true for an isolated public simulator. Guests receive a non-admin token and cannot read or write persistent scenarios/playbooks; those routes require authentication. Shared non-guest data is not tenant-isolated. Do not connect this prototype to sensitive data.
+- Production now refuses to start without a JWT_SECRET of at least 32 characters; use a randomly generated secret. ML credentials still need secure configuration. Never commit `.env`.
+- Deployment requires real authentication/authorization, ownership isolation, input bounds and abuse protection, matching ML internal credentials, protected transport, and monitoring. Google OAuth is not verified end-to-end.
+- The cached evaluation is not live inference; free-tier services may sleep. Do not claim AWS Quick integration: none is implemented by this repository.
+- Real-world validation against independently sourced datasets, license review and uncertainty calibration remain open.

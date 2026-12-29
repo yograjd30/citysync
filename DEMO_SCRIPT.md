@@ -88,7 +88,7 @@
 **Action**: Click **Model Cards**. Point to the Bengaluru Traffic Police and SLDC dataset citations, the chronological split, and the actual-vs-predicted test curve.
 
 **Speaker**:
-> "CitySync uses zero external AI APIs—everything you saw is deterministic physics, graph mathematics, and classical scikit-learn models calibrated on real Bengaluru Traffic Police and SLDC electricity data with zero future leakage.
+> "CitySync uses zero external AI APIs—everything you saw is deterministic physics, graph mathematics, and classical scikit-learn models trained on generated traffic, electricity and water data; target-lag leakage is covered by tests.
 > 
 > It’s lightweight, deployable on free-tier Render and Vercel, and built for operators who need truth, not hype.
 > 
