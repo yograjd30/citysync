@@ -147,7 +147,7 @@ def get_evaluation_data(stream: str):
         "metadata": meta,
         "evaluation": evals[stream],
         "badge": meta.get("badge", "Trained ML"),
-        "chip": meta.get("chip", "Real Data"),
+        "chip": meta.get("chip", "Synthetic"),
     }
 
 @app.post("/predict/{stream}")
@@ -183,7 +183,7 @@ def predict_stream(
         "lower_bound": round(float(lower[0]), 2),
         "upper_bound": round(float(upper[0]), 2),
         "badge": meta.get("badge", "Trained ML"),
-        "chip": meta.get("chip", "Real Data"),
+        "chip": meta.get("chip", "Synthetic"),
     }
 
 @app.post("/anomaly")
@@ -206,5 +206,5 @@ def detect_anomaly(
         "is_anomaly": bool(is_anomaly[0] == 1),
         "anomaly_score": round(float(scores[0]), 4),
         "badge": "Trained ML",
-        "chip": "Real Data",
+        "chip": "Synthetic",
     }
